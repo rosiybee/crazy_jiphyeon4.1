@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마시멜로 아케이드 · 크레이지 집현동</title>
+  <meta name="description" content="직장 동료와 함께하는 실시간 물풍선 대전">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='8' y='10' width='48' height='46' rx='16' fill='%23FFF7EA' stroke='%236B4433' stroke-width='4'/%3E%3Cellipse cx='24' cy='32' rx='3.5' ry='5' fill='%233B2A22'/%3E%3Cellipse cx='40' cy='32' rx='3.5' ry='5' fill='%233B2A22'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/vendor/jua/index.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="stage-wrap">
+  <div id="stage">
+
+    <!-- 최초 접속 화면 -->
+    <section id="screen-entry" class="screen">
+      <!-- 타이틀 배경 이미지: public/assets/title.jpg (교체 시 같은 이름으로 덮어쓰기, 1672x941 비율 권장)
+           입력창·버튼은 실제 HTML 요소이며 이미지 비율 기준 퍼센트 위치로 겹쳐 배치됩니다. -->
+      <div class="title-fill"></div>
+      <div class="title-art" id="title-art">
+        <form class="entry-form" id="entry-form" autocomplete="off">
+          <label class="nick-field"><span class="nick-ico" aria-hidden="true"></span><input id="nick-input" maxlength="10" spellcheck="false" autocomplete="off"></label>
+          <button type="submit" class="title-start"><span class="play" aria-hidden="true"></span><span data-msg="enter"></span></button>
+        </form>
+        <div class="entry-error" id="entry-error"></div>
+        <div class="entry-room hidden" id="entry-room"></div>
+      </div>
+      <div class="fan-note" data-msg="fanNote"></div>
+      <button class="chip entry-help-btn" id="entry-help-btn" data-msg="controlsTitle"></button>
+      <div class="entry-help card hidden" id="entry-help">
+        <div class="help-title" data-msg="controlsTitle"></div>
+        <div class="help-grid" id="help-grid"></div>
+      </div>
+      <div class="entry-audio">
+        <button class="chip" id="entry-bgm"></button>
+        <button class="chip" id="entry-sfx"></button>
+      </div>
+    </section>
+
+    <!-- 대기실 (1280×800 기준: 좌우 본문 50:50, 왼쪽은 참가자:채팅 = 61.8 : 38.2) -->
+    <section id="screen-lobby" class="screen hidden">
+      <!-- 대기실 (1280×720 기준): 헤더 / 플레이어 무대 / 채팅 / 맵 고르기 / 게임 모드·AI / 게임 시작 -->
+      <div class="lb">
+        <header class="lbh">
+          <div class="lbh-logo" id="lobby-logo"></div>
+          <button class="hb code" id="room-code" title=""><small data-msg="roomCodeLabel"></small><b id="room-code-v">-----</b><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></button>
+          <button class="hb guide" id="guide-btn"><svg viewBox="0 0 24 24"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg><span data-msg="guideBtn"></span></button>
+          <button class="hb inv" id="room-pill"><svg viewBox="0 0 24 24"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1.2 1.2"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1.2-1.2"/></svg><span data-msg="inviteCopy"></span></button>
+          <button class="hb set" data-action="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg><span data-msg="settings"></span></button>
+          <button class="hb out" data-action="leave-ask"><svg viewBox="0 0 24 24"><path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="M14 4l5 2v12l-5 2z"/></svg><span data-msg="leave"></span></button>
+        </header>
+        <div class="lp lstage" id="slots"></div>
+        <div class="lp lchat" id="lobby-chat"><div class="lchat-in">
+          <div class="chat-log" id="lobby-chat-log"></div>
+          <button class="new-msg hidden" id="lobby-new-msg" data-msg="newMessage"></button>
+          <form class="chat-form lchat-form" data-chat><input maxlength="100" placeholder="" data-chat-input id="lobby-chat-input"><button class="lsend" aria-label="보내기"><svg viewBox="0 0 24 24"><path d="M3 11.5 20 4l-5.5 16-3-6.5z"/></svg></button></form>
+        </div></div>
+        <div class="lp lmap">
+          <div class="ltitle"><h3 data-msg="mapPickTitle"></h3><button class="lrnd" id="map-random"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.1"/><circle cx="15" cy="15" r="1.1"/><circle cx="15" cy="9" r="1.1"/><circle cx="9" cy="15" r="1.1"/></svg><span data-msg="random"></span></button></div>
+          <div class="lbig" id="map-big"><div class="lbig-img" id="map-big-img"></div><div class="lmine hidden" id="map-mine"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-msg="myPick"></span></div><div class="lmn" id="map-big-name"></div>
+            <button class="larr l" id="map-prev" aria-label="이전 맵"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="larr r" id="map-next" aria-label="다음 맵"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>
+          <div class="lthumbs" id="map-pick"></div>
+        </div>
+        <div class="lp lmode">
+          <div class="ltitle"><h3 data-msg="modeTitle"></h3></div>
+          <div class="lmbs" id="mode-pick"></div>
+          <div class="lai" id="bot-pick"></div>
+        </div>
+        <button class="lstart" id="main-btn"></button>
+      </div>
+      <!-- 아이템·스킬 가이드 (펼친 책, 1200×800 설계를 0.75배로 표시) -->
+      <div class="guide-dim hidden" id="guide">
+        <div class="book" id="guide-book">
+          <div class="b-cover"></div><div class="b-page l"></div><div class="b-page r"></div><div class="b-ribbon"></div>
+          <div class="b-plate"><canvas class="b-mm l" id="guide-mm-l"></canvas><span data-msg="guideTitle"></span><canvas class="b-mm r" id="guide-mm-r"></canvas></div>
+          <button class="b-close" id="guide-close" aria-label="닫기"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+          <div class="b-ptit it" data-msg="guideItems"></div>
+          <div class="b-ptit sk"><span data-msg="guideSkills"></span><small data-msg="guideSkillsSub"></small></div>
+          <div class="b-list it" id="guide-items"></div>
+          <div class="b-list sk" id="guide-skills"></div>
+        </div>
+      </div>
+      <div class="modal hidden" id="confirm-leave">
+        <div class="modal-card card">
+          <div class="modal-title" data-msg="leaveConfirm"></div>
+          <div class="modal-btns">
+            <button class="lb-btn" data-action="leave-no" data-msg="cancel2"></button>
+            <button class="lb-btn lb-leave-yes" data-action="leave" data-msg="leave"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 게임 화면 -->
+    <section id="screen-game" class="screen hidden">
+      <div id="phaser-root"></div>
+      <!-- 우측 패널: 남은 시간 / 참가자 / 내 아이템(능력치·보유 아이템·스킬) / 탈락자 휴게실 / 설정·경기 종료·나가기 -->
+      <aside class="side-panel">
+        <div class="sp-card sp-top">
+          <div class="sp-time" id="hud-time">3:00</div>
+          <div class="sp-meta"><b id="hud-map"></b><span id="hud-mode"></span></div>
+          <button class="sp-btn" id="fs-btn" title="전체화면"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+        </div>
+        <div class="sp-card sp-players-card">
+          <div class="sp-head"><h4 data-msg="hudPlayers"></h4><small id="hud-alive"></small></div>
+          <div class="sp-players" id="hud-players"></div>
+        </div>
+        <div class="sp-card sp-inv">
+          <div class="sp-head"><h4 data-msg="hudMyItems"></h4></div>
+          <div class="inv-stats" id="hud-stats"></div>
+          <div class="inv-lab" data-msg="hudHeld"></div>
+          <div class="inv-row" id="hud-held"></div>
+          <div class="inv-lab" data-msg="hudSkills"></div>
+          <div class="inv-row skills" id="hud-coupons"></div>
+        </div>
+        <div class="sp-card sp-jail">
+          <div class="sp-head"><h4 data-msg="jailTitle"></h4><small id="jail-count"></small></div>
+          <div class="jail-box"><canvas id="jail-canvas"></canvas><div class="jail-empty" id="jail-empty"><canvas id="jail-empty-mm"></canvas><span data-msg="jailEmpty"></span></div></div>
+        </div>
+        <div class="sp-btns">
+          <button class="spb set" data-action="settings" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg></button>
+          <button class="spb end" id="abort-btn" data-action="abort"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2.5"/></svg><span></span></button>
+          <button class="spb out" id="exit-btn" data-action="leave"><svg viewBox="0 0 24 24"><path d="M14 4H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7"/><path d="M14 4l5 2v12l-5 2z"/></svg><span></span></button>
+        </div>
+      </aside>
+      <!-- 채팅 입력: Enter로 열고 전송, Esc로 취소 (입력 중에만 보임) -->
+      <form class="game-chat chat-form" data-chat><button type="button" class="chat-scope hidden" id="chat-scope"></button><input maxlength="100" data-chat-input id="game-chat-input"><button class="btn btn-soft btn-sm" data-msg="send"></button></form>
+      <div class="spectate-badge hidden" id="spectate-badge" data-msg="spectating"></div>
+      <div class="announce" id="announce"></div>
+      <div class="announce-top" id="announce-top"></div>
+      <div class="result hidden" id="result"></div>
+      <div class="reveal hidden" id="reveal"></div>
+    </section>
+
+    <!-- 설정 -->
+    <div class="modal hidden" id="settings">
+      <div class="modal-box card">
+        <div class="modal-title" data-msg="settings"></div>
+        <div class="set-row"><span data-msg="bgm"></span><input type="range" min="0" max="100" id="set-bgm"><label class="mute"><input type="checkbox" id="set-bgm-mute"><span data-msg="mute"></span></label></div>
+        <div class="set-row"><span data-msg="sfx"></span><input type="range" min="0" max="100" id="set-sfx"><label class="mute"><input type="checkbox" id="set-sfx-mute"><span data-msg="mute"></span></label></div>
+        <div class="set-row"><span data-msg="graphics"></span>
+          <div class="seg"><button data-gfx="normal" data-msg="gfxNormal"></button><button data-gfx="low" data-msg="gfxLow"></button></div>
+        </div>
+        <div class="set-keys" id="hud-keys"></div>
+        <div class="modal-btns">
+          <button class="btn btn-soft" data-action="leave" data-msg="leave"></button>
+          <button class="btn btn-primary" data-action="close-settings" data-msg="close"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1인 경기 종료 확인 -->
+    <div class="modal hidden" id="confirm-abort">
+      <div class="modal-card card">
+        <div class="modal-title" data-msg="abortConfirm"></div>
+        <div class="modal-btns">
+          <button class="lb-btn" data-action="abort-no" data-msg="cancel"></button>
+          <button class="lb-btn lb-abort-yes" data-action="abort-yes" data-msg="abort"></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 연결 상태 -->
+    <div class="connect hidden" id="connect">
+      <div class="connect-box card">
+        <div class="spinner"></div>
+        <div id="connect-text"></div>
+        <button class="btn btn-primary hidden" id="connect-retry" data-msg="retry"></button>
+      </div>
+    </div>
+    <div class="toasts" id="toasts"></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.min.js"></script>
+<script src="/vendor/phaser.min.js"></script>
+<script src="/shared/config.js"></script>
+<script src="/shared/constants.js"></script>
+<script src="/shared/messages.js"></script>
+<script src="/shared/maps.js"></script>
+<script src="/shared/movement.js"></script>
+<script src="js/mapart.js"></script>
+<script src="js/art.js"></script>
+<script src="js/banner.js"></script>
+<script src="js/logo.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/jail.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
