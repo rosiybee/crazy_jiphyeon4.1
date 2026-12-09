@@ -366,7 +366,8 @@
       var team = f.querySelector('.chat-scope') && chatTeam && teamChatAvailable();
       if (text) socket.emit('chat', team ? { text: text, team: true } : { text: text });
       input.value = '';
-      if (state.screen === 'game') input.blur(); // 전송 후 게임 조작으로 복귀
+      // 경기 중: 보낸 뒤에도 채팅창을 열어 두어 Enter 없이 이어서 입력. 빈 채로 Enter면 닫고 게임 조작으로 복귀 (방향키는 언제든 바로 이동)
+      if (state.screen === 'game' && !text) input.blur();
     };
   });
 
